@@ -1,6 +1,4 @@
 
-## Using PosgreSQL
-
 A Walkthrough of how I replaced Sqlite with PostgreSQL for Development & Production 
 
 Step 1/4
