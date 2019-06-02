@@ -15,32 +15,61 @@ In the root direction, find local_config.py.template and rename it to local_conf
 
 Next, find config.py and edit it to reflect postgresql instead of sqlite. I added settings for my local Postgres db used in development and the Postgres db that I'll be using remotely in production. 
 
+```
+class BaseConfig(object):
+    SECRET_KEY = 'cabinquest-probe'
+    ENV = "development"
+
+    PROJECT_ROOT = os.path.abspath(os.path.dirname(__file__))
+ 
+    # POSTGRESQL - REMOTE 
+    DB_USER_REMOTE = 'my-remote-user'
+    DB_PASSWORD_REMOTE = 'my-remote-password'
+    DB_NAME_REMOTE = 'my-remote-db-name'
+    DB_HOST_REMOTE = 'my-host-remote'
+    DB_PORT_REMOTE = 5432
+
+    # POSTGRESQL - LOCAL 
+    DB_USER_LOCAL = 'my-local-user'
+    DB_PASSWORD_LOCAL = 'my-local-password'
+    DB_NAME_LOCAL = 'my-local-db-name'
+    DB_HOST_LOCAL = 'localhost'
+    DB_PORT_LOCAL = 5432
+
+    if ENV == "development":
+        SQLALCHEMY_DATABASE_URI = 'postgresql://{user}:{password}@{host}:{port}/{name}'.format(
+            user=DB_USER_LOCAL,
+            password=DB_PASSWORD_LOCAL,
+            host=DB_HOST_LOCAL,
+            port=DB_PORT_LOCAL,
+            name=DB_NAME_LOCAL,
+        )
+    else:
+        SQLALCHEMY_DATABASE_URI = 'postgresql://{user}:{password}@{host}:{port}/{name}'.format(
+            user=DB_USER_REMOTE,
+            password=DB_PASSWORD_REMOTE,
+            host=DB_NAME_REMOTE,
+            port=DB_PORT_REMOTE,
+            name=DB_NAME_REMOTE,
+        )   
+     
+
+    # SQLITE
+    # SQLALCHEMY_DATABASE_URI = 'sqlite:///%s' % (os.path.join(PROJECT_ROOT, "example.db"))
+```
+
 Step 3/4 
 
 Within the app folder, find the extensions folder then find flask_sqlalchemy. 
-Edit the __init__.py so that it picks up postgresql instead of sqlite. I had to hack this step since I didn't get how it was reading the env and simply commented out the sqlite stuff and used a postgres connection instead. I'll revisit this step when I learn the right way or feel free to edit this step.
+Edit the __init__.py so that it picks up postgresql instead of sqlite. 
 
-My hack - this does work but I'm sure there is a much better way involving the config instance instead
 ```
     def init_app(self, app):
         super(SQLAlchemy, self).init_app(app)
 
-        DB_USER = 'my-user-name'
-        DB_PASSWORD = 'my-password'
-        DB_NAME = 'restplusdb'
-        DB_HOST = 'localhost'
-        DB_PORT = 5432
-        SQLALCHEMY_DATABASE_URI = 'postgresql://{user}:{password}@{host}:{port}/{name}'.format(
-            user=DB_USER,
-            password=DB_PASSWORD,
-            host=DB_HOST,
-            port=DB_PORT,
-            name=DB_NAME,
-        )
+        database_uri = app.config.get("SQLALCHEMY_DATABASE_URI")
+        assert database_uri, "SQLALCHEMY_DATABASE_URI must be configured!"
 
-        database_uri = SQLALCHEMY_DATABASE_URI
-
-        # assert database_uri, "SQLALCHEMY_DATABASE_URI must be configured!"
         # if database_uri.startswith('sqlite:'):
         #    self.event.listens_for(engine.Engine, "connect")(set_sqlite_pragma)
 
