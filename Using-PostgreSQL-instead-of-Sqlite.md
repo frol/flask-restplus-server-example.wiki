@@ -64,14 +64,14 @@ Within the app folder, find the extensions folder then find flask_sqlalchemy.
 Edit the __init__.py so that it picks up postgresql instead of sqlite. 
 
 ```
-    def init_app(self, app):
+     def init_app(self, app):
         super(SQLAlchemy, self).init_app(app)
 
         database_uri = app.config.get("SQLALCHEMY_DATABASE_URI")
-        assert database_uri, "SQLALCHEMY_DATABASE_URI must be configured!"
 
-        # if database_uri.startswith('sqlite:'):
-        #    self.event.listens_for(engine.Engine, "connect")(set_sqlite_pragma)
+        assert database_uri, "SQLALCHEMY_DATABASE_URI must be configured!"
+        if database_uri.startswith('sqlite:'):
+           self.event.listens_for(engine.Engine, "connect")(set_sqlite_pragma)
 
         app.extensions['migrate'] = AlembicDatabaseMigrationConfig(self, compare_type=True)
 ```
