@@ -1,7 +1,7 @@
 
 A Walkthrough of how I replaced Sqlite with PostgreSQL for Development & Production 
 
-Step 1/4
+Step 1/3
 
 In the app folder, find the requirements.txt and add:
 
@@ -9,7 +9,7 @@ In the app folder, find the requirements.txt and add:
 psycopg2==2.8.2
 ```
 
-Step 2/4
+Step 2/3
 
 In the root direction, find local_config.py.template and rename it to local_config.py 
 
@@ -58,25 +58,7 @@ class BaseConfig(object):
     # SQLALCHEMY_DATABASE_URI = 'sqlite:///%s' % (os.path.join(PROJECT_ROOT, "example.db"))
 ```
 
-Step 3/4 
-
-Within the app folder, find the extensions folder then find flask_sqlalchemy. 
-Edit the __init__.py so that it picks up postgresql instead of sqlite. 
-
-```
-     def init_app(self, app):
-        super(SQLAlchemy, self).init_app(app)
-
-        database_uri = app.config.get("SQLALCHEMY_DATABASE_URI")
-
-        assert database_uri, "SQLALCHEMY_DATABASE_URI must be configured!"
-        if database_uri.startswith('sqlite:'):
-           self.event.listens_for(engine.Engine, "connect")(set_sqlite_pragma)
-
-        app.extensions['migrate'] = AlembicDatabaseMigrationConfig(self, compare_type=True)
-```
-
-Step 4/4 
+Step 3/3 
 
 Make sure you have installed [invoke](http://www.pyinvoke.org/installing.html) 
 
