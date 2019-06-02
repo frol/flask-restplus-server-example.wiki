@@ -48,7 +48,7 @@ class BaseConfig(object):
         SQLALCHEMY_DATABASE_URI = 'postgresql://{user}:{password}@{host}:{port}/{name}'.format(
             user=DB_USER_REMOTE,
             password=DB_PASSWORD_REMOTE,
-            host=DB_NAME_REMOTE,
+            host=DB_HOST_REMOTE,
             port=DB_PORT_REMOTE,
             name=DB_NAME_REMOTE,
         )   
